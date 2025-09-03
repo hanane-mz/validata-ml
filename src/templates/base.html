@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Personal Information Validator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Personal Information Validator</h1>
+        <form id="validationForm">
+            <div class="form-group">
+                <label>First Name:</label>
+                <input type="text" name="first_name" required>
+            </div>
+            <div class="form-group">
+                <label>Last Name:</label>
+                <input type="text" name="last_name" required>
+            </div class="form-group">
+                <label>Email:</label>
+                <input id="email" name="email" type="text" inputmode="email" autocomplete="email"
+                placeholder="Enter your email" required />
+
+            <div class="form-group">
+                <label>Phone:</label>
+                <input type="text" name="phone" required>
+            </div>
+            <div class="form-group">
+                <label>CIN:</label>
+                <input type="text" name="cin" required>
+            </div>
+            <button type="submit">Validate</button>
+        </form>
+        <div id="result" class="hidden">
+            <h2>Result:</h2>
+            <p>Status: <span id="status"></span></p>
+            <p>Confidence: <span id="confidence"></span>%</p>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

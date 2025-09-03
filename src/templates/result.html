@@ -1,0 +1,24 @@
+<div class="container">
+    <h1>Validation Result</h1>
+
+    <p><strong>Status:</strong>
+        {% if result.status == 'valide' %}
+            <span class="status-valide">{{ result.status }}</span>
+        {% else %}
+            <span class="status-invalide">{{ result.status }}</span>
+        {% endif %}
+    </p>
+
+    <p><strong>Confidence:</strong> {{ '%.2f' | format(result.confidence * 100) }}%</p>
+
+    {% if result.status == 'invalide' and result.invalid_fields %}
+        <p><strong>Champs invalides :</strong></p>
+        <ul>
+            {% for field in result.invalid_fields %}
+                <li class="invalid-field">{{ field|capitalize }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <a href="{{ url_for('home') }}">&#8592; Revenir au formulaire</a>
+</div>

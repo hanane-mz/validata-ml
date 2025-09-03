@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Information Validator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-user-check"></i> Personal Information Validator</h1>
+        
+        <form id="validationForm">
+            <div class="form-group">
+                <label><i class="fas fa-user"></i> First Name:</label>
+                <input type="text" name="first_name" required placeholder="Enter your first name">
+            </div>
+            
+            <div class="form-group">
+                <label><i class="fas fa-user"></i> Last Name:</label>
+                <input type="text" name="last_name" required placeholder="Enter your last name">
+            </div>
+            
+            <div class="form-group">
+                <label><i class="fas fa-envelope"></i> Email:</label>
+                <input type="text" name="email" required placeholder="Enter your email">
+            </div>
+            
+            <div class="form-group">
+                <label><i class="fas fa-phone"></i> Phone:</label>
+                <input type="tel" name="phone" required placeholder="Enter your phone number">
+            </div>
+            
+            <div class="form-group">
+                <label><i class="fas fa-id-card"></i> CIN:</label>
+                <input type="text" name="cin" required placeholder="Enter your CIN">
+            </div>
+            
+            <button type="submit">
+                <i class="fas fa-check-circle"></i> Validate Information
+            </button>
+        </form>
+
+        <div class="spinner" id="spinner">
+            <i class="fas fa-circle-notch fa-spin fa-2x"></i>
+        </div>
+
+        <div id="result" style="display: none;">
+            <h2><i class="fas fa-clipboard-check"></i> Validation Result</h2>
+            <p>Status: <span id="status" class="status-valid"></span></p>
+            <p>Confidence: <span id="confidence"></span></p>
+            <p>invalid field : <span id="invalid_fields"></span>
+            </p>
+
+        </div>
+    </div>
+
+    <script>
+document.getElementById('validationForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    // Show loading state
+    const form = e.target;
+    const spinner = document.getElementById('spinner');
+    const resultDiv = document.getElementById('result');
+    
+    form.classList.add('loading');
+    spinner.style.display = 'block';
+    resultDiv.style.display = 'none';
+    
+    const formData = new FormData(form);
+    
+    try {
+        const response = await fetch('/predict', {
+            method: 'POST',
+            body: formData
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const result = await response.json();
+        
+        // Update results
+        const statusElement = document.getElementById('status');
+        const confidenceElement = document.getElementById('confidence');
+        const invalidFieldsElement = document.getElementById('invalid_fields'); // ✅ Ajouté
+        
+        statusElement.textContent = result.status;
+        statusElement.className = result.status === 'valide' ? 'status-valid' : 'status-invalid';
+        confidenceElement.textContent = `${(result.confidence * 100).toFixed(2)}%`;
+        
+        // ✅ Mise à jour des champs invalides
+        if (result.invalid_fields && result.invalid_fields.length > 0) {
+            invalidFieldsElement.textContent = result.invalid_fields.join(', ');
+        } else {
+            invalidFieldsElement.textContent = 'None';
+        }
+        
+        resultDiv.style.display = 'block';
+    } catch (error) {
+        console.error('Error:', error);
+        alert(`Error processing request: ${error.message}`);
+    } finally {
+        form.classList.remove('loading');
+        spinner.style.display = 'none';
+    }
+});
+</script>
+</body>
+</html>
